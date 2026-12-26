@@ -1,0 +1,50 @@
+name: Bygg LED-klocka
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: wled/WLED
+          ref: v16.1.0
+          path: WLED
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lägg in klockan i WLED
+        run: |
+          cp -r ledclock WLED/usermods/ledclock
+          cp platformio_override.ini WLED/
+      - name: Bygg
+        working-directory: WLED
+        run: |
+          pip install -r requirements.txt "esptool<5"
+          npm ci
+          pio run -e ledclock
+      - name: Publicera ledklocka.bin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp WLED/.pio/build/ledclock/firmware.bin ledklocka.bin
+          gh release create "bygge-${{ github.run_number }}-${{ github.run_attempt }}" ledklocka.bin \
+            --title "LED-klocka ${{ github.run_number }}" --notes "Ladda upp ledklocka.bin i WLED Software Update."
+      - name: Reservfil för USB (behövs bara om uppdateringen misslyckas)
+        run: |
+          B=WLED/.pio/build/ledclock
+          BOOT=$(find ~/.platformio/packages -name boot_app0.bin | head -n1)
+          mkdir out
+          esptool.py --chip esp32 merge_bin -o out/reserv-usb-0x0.bin --flash_mode dio --flash_size 4MB \
+            0x1000 $B/bootloader.bin 0x8000 $B/partitions.bin 0xe000 $BOOT 0x10000 $B/firmware.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reserv-usb
+          path: out/
