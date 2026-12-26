@@ -1,0 +1,20 @@
+BYGG (en gång)
+1. Skapa ett nytt repo på github.com och ladda upp allt i den här mappen (även .github).
+2. Fliken Actions > "Bygg LED-klocka" > vänta på grön bock.
+3. Hämta filen: https://github.com/DITT-NAMN/DITT-REPO/releases/latest/download/ledklocka.bin
+
+UPPDATERA
+1. Spara backup: WLED > Config > Security & Updates.
+2. Ha USB-kabel till hands (se nedan).
+3. http://klockans-ip/update > välj ledklocka.bin > Update!
+
+OM KLOCKAN INTE STARTAR EFTERÅT (USB)
+Öppna https://espressif.github.io/esptool-js/ i Chrome eller Edge, Connect,
+flasha reserv-usb-0x0.bin på adress 0x0. Filen ligger i artefakten "reserv-usb" under Actions.
+Tillbaka till gamla klockan: https://imeszaros.github.io/ledclock/
+
+INSTÄLLNINGAR
+Config > Usermods > ledclock. Automatisk ljusstyrka är avslagen från början.
+
+VIKTIGT
+Uppdatera inte med officiella WLED-filer, då försvinner klockan.
