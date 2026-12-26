@@ -57,18 +57,19 @@ class LedClockUsermod : public Usermod {
       }
       bool sep = separator == 0 || (separator == 2 && (second(localTime) % 2));
 
-      // 2D-matris 17x7 (med ledmap.json) eller rak slinga med 58 LED
-      bool matrix = strip.isMatrix && Segment::maxWidth == LC_W_ && Segment::maxHeight == LC_H_;
+      // vilken ruta i layouten varje fysisk LED (0..57) sitter i
+      int cell[58] = {0};
+      for (int i = 0; i < LC_W_ * LC_H_; i++) if (LC_MAP[i] >= 0) cell[LC_MAP[i]] = i;
 
-      for (int i = 0; i < LC_W_ * LC_H_; i++) {
-        int idx = matrix ? i : LC_MAP[i];
-        if (idx < 0) continue;
+      // fråga WLED vart varje pixel hamnar, så att ledmap/2D-inställningar inte spelar någon roll
+      for (unsigned i = 0; i < strip.getLengthTotal(); i++) {
+        unsigned p = strip.getMappedPixelIndex(i);
         uint32_t c = 0;
-        if (LC_MAP[i] >= 0 && lcCellLit(i % LC_W_, i / LC_W_, sym, sep)) {
-          c = strip.getPixelColorNoMap(idx);
+        if (p < 58 && lcCellLit(cell[p] % LC_W_, cell[p] / LC_W_, sym, sep)) {
+          c = strip.getPixelColorNoMap(i);
           if (scale < 255) c = RGBW32(R(c) * scale / 255, G(c) * scale / 255, B(c) * scale / 255, W(c) * scale / 255);
         }
-        strip.setPixelColor(idx, c);
+        strip.setPixelColor(i, c);
       }
     }
 
